@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YZA-LIGHT - Order</title>
+<meta name="theme-color" content="#f4f6fa">
+<style>
+:root{
+  --bg:#f4f6fa;--surface:#fff;--ink:#0e1a33;--muted:#56637f;--line:#d8deea;
+  --blue:#1f4fe0;--blue-dk:#1a3fb8;--blue-soft:#e8eefd;--green:#12804d;--red:#b42318;--navy:#0e1a33;
+  --f-head:'Bricolage Grotesque','Instrument Sans',system-ui,sans-serif;
+  --f-body:'Instrument Sans',system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;padding-top:64px;background:var(--bg);color:var(--ink);font:400 1rem/1.6 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body.lock{overflow:hidden}
+h1,h2,h3,h4,p,ul,ol{margin:0}
+h1,h2,h3,h4{font-family:var(--f-head);letter-spacing:-.02em;line-height:1.12;overflow-wrap:break-word}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:20px}
+.blk{padding-block:clamp(44px,7vw,84px)}
+
+header{position:fixed;inset:0 0 auto;z-index:50;background:rgba(244,246,250,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+#scrollProgress{position:absolute;left:0;bottom:-3px;width:100%;height:3px;background:var(--blue);transform:scaleX(0);transform-origin:left;pointer-events:none}
+.navrow{display:flex;align-items:center;justify-content:space-between;max-width:1120px;height:64px;margin:0 auto;padding-inline:20px}
+.brand{display:flex;align-items:center;gap:10px;font:800 1.15rem var(--f-head);letter-spacing:.03em;text-decoration:none}
+.mark{width:38px;height:38px;flex:0 0 38px;border-radius:10px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800;overflow:hidden}
+.mark img{width:100%;height:100%;display:block;object-fit:cover}
+.navlinks{display:none;align-items:center;gap:2px}
+.navlinks a.l{padding:8px 12px;border-radius:8px;text-decoration:none;font-weight:500;font-size:.95rem;color:var(--muted)}
+.navlinks a.l:hover{color:var(--ink);background:var(--blue-soft)}
+.navlinks .btn{min-height:0;margin-left:10px;padding:9px 16px;font-size:.95rem}
+.burger{width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--surface);display:grid;place-content:center;gap:5px;cursor:pointer}
+.burger span{display:block;width:20px;height:2px;border-radius:2px;background:var(--ink);transition:transform .2s,opacity .2s}
+.burger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.burger.open span:nth-child(2){opacity:0}
+.burger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.mobmenu{display:none;flex-direction:column;padding:6px 20px 20px;background:var(--surface);border-bottom:1px solid var(--line);max-height:calc(100vh - 64px);overflow-y:auto}
+.mobmenu.open{display:flex}
+.mobmenu a.l{padding:14px 2px;border-bottom:1px solid var(--line);text-decoration:none;font-weight:600}
+.mobmenu .btn{margin-top:16px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 22px;border-radius:10px;border:1px solid transparent;font:600 1rem/1.2 var(--f-body);text-decoration:none;text-align:center;cursor:pointer;transition:background-color .15s,border-color .15s}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover{background:var(--blue-dk)}
+.btn-ghost{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn-ghost:hover{border-color:var(--ink)}
+.btnrow{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btnrow .btn{flex:1 1 180px}
+
+.hero{display:grid;gap:36px;padding-top:clamp(28px,5vw,64px);padding-bottom:clamp(28px,5vw,56px)}
+.hero>*{min-width:0}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--line);border-radius:99px;background:var(--surface);font-size:.875rem;font-weight:500;color:var(--muted)}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.hero h1{max-width:15ch;margin:20px 0 18px;font-size:clamp(2.3rem,7vw,4.1rem);font-weight:800;letter-spacing:-.035em;line-height:1.03}
+.lead{max-width:52ch;font-size:1.1rem;color:var(--muted)}
+.hero-visual{align-self:center;overflow:hidden;border:1px solid var(--line);border-radius:20px;background:var(--surface)}
+.visual-logo{display:grid;place-items:center;font:800 5rem/1 var(--f-head);color:var(--blue)}
+.visual-logo:not(:has(img)){padding:64px 0}
+.visual-logo img{display:block;width:100%;height:auto;max-height:480px;object-fit:contain}
+.feats{display:grid;border-top:1px solid var(--ink)}
+.feat{padding:16px 0;border-bottom:1px solid var(--line)}
+.feat h3{font-size:1.1rem;font-weight:700}
+.feat p{margin-top:2px;font-size:.95rem;color:var(--muted)}
+
+.sechead{max-width:640px;margin-bottom:clamp(28px,4vw,44px)}
+.sechead h2,.dl h2{font-size:clamp(1.8rem,4.6vw,2.6rem);font-weight:800;letter-spacing:-.03em}
+.sechead p{max-width:56ch;margin-top:12px;color:var(--muted)}
+
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr);column-gap:48px;border-top:1px solid var(--ink)}
+.fcard{padding:22px 0;border-bottom:1px solid var(--line)}
+.fcard small{display:block;margin-bottom:6px;font-weight:600;font-size:.9rem;color:var(--blue)}
+.fcard h3{margin-bottom:8px;font-size:1.25rem;font-weight:700}
+.fcard p{max-width:46ch;color:var(--muted)}
+
+.steps{display:grid;grid-template-columns:minmax(0,1fr);column-gap:32px;border-top:1px solid var(--ink)}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:8px;padding:20px 0;border-bottom:1px solid var(--line)}
+.step .n{grid-row:span 2;font:700 1.5rem/1.1 var(--f-head);color:var(--blue)}
+.step h4{font-size:1.1rem;font-weight:700}
+.step p{margin-top:4px;font-size:.95rem;color:var(--muted)}
+
+.dl{display:grid;gap:28px;padding:28px 22px;border-radius:22px;background:var(--navy);color:#fff}
+.dl>*{min-width:0}
+.dl p{max-width:50ch;margin-top:12px;color:#c3cee8}
+.dl .btnrow .btn{flex:0 1 auto}
+.dl .btn-primary{background:#3a68f5}
+.dl .btn-primary:hover{background:#5079f7}
+.dl .btn-ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.dl .btn-ghost:hover{border-color:#fff}
+.guide{padding:20px;border:1px solid rgba(255,255,255,.14);border-radius:14px;background:rgba(255,255,255,.06)}
+.guide h4{margin-bottom:12px;font-size:1.05rem;font-weight:700}
+.guide ol{display:grid;gap:10px;padding-left:20px;font-size:.95rem;color:#d3dcf0}
+.guide code{padding:1px 6px;border-radius:5px;background:rgba(255,255,255,.12);font-size:.88em}
+
+#faq{display:grid;gap:0}
+.faq{border-top:1px solid var(--ink)}
+.qa{border-bottom:1px solid var(--line)}
+.qa>button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0;border:0;background:none;text-align:left;font:600 1.05rem/1.35 var(--f-body);color:var(--ink);cursor:pointer}
+.pm{flex:0 0 auto;font-size:1.5rem;line-height:1;color:var(--muted);transition:transform .2s,color .2s}
+.qa.open .pm{transform:rotate(45deg);color:var(--blue)}
+.ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s ease}
+.qa.open .ans{grid-template-rows:1fr}
+.ans>div{overflow:hidden}
+.ans p{max-width:60ch;padding:0 32px 20px 0;color:var(--muted)}
+
+footer{margin-top:20px;padding:40px 0 28px;border-top:1px solid var(--line);background:var(--surface)}
+.fgrid2{display:grid;gap:28px}
+.fdesc{max-width:36ch;margin-top:12px;font-size:.95rem;color:var(--muted)}
+footer h5{margin:0 0 12px;font:700 1rem var(--f-head)}
+footer ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+footer li a{font-size:.95rem;color:var(--muted);text-decoration:none;overflow-wrap:anywhere}
+footer li a:hover{color:var(--blue)}
+.copy{margin-top:28px;padding-top:18px;border-top:1px solid var(--line);font-size:.875rem;color:var(--muted)}
+
+:root{--bw:3px;--sh:5px 5px 0 var(--ink);--f-head:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--f-body:var(--f-head)}
+body{background-image:radial-gradient(#c9cfdc 1.3px,transparent 1.3px);background-size:26px 26px}
+header{border-bottom:var(--bw) solid var(--ink);background:rgba(255,255,255,.95)}
+.burger{border:var(--bw) solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.mobmenu{gap:10px;border-bottom:var(--bw) solid var(--ink)}
+.mobmenu a.l{padding:12px 18px;border:2px solid var(--line);border-radius:12px;background:#f8fafc}
+.btn{border:var(--bw) solid var(--ink);box-shadow:4px 4px 0 var(--ink);font-weight:700;transition:transform .08s,box-shadow .08s}
+.navlinks .btn{box-shadow:3px 3px 0 var(--ink)}
+.btn:active,.burger:active,.sbtn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.pill{border:var(--bw) solid var(--ink);box-shadow:3px 3px 0 var(--ink);background:var(--blue-soft);color:#1d3fa8;font-weight:600}
+.hero-visual{border:var(--bw) solid var(--ink);box-shadow:var(--sh)}
+.feats,.fgrid,.steps,.faq,.ladder{border-top:0}
+.feats,.fgrid,.steps,.faq{gap:16px}
+.ladder{display:grid;gap:18px}
+.feat,.fcard,.step,.qa,.panel,.tier{background:var(--surface);border:var(--bw) solid var(--ink);border-radius:18px;box-shadow:var(--sh)}
+.feat{padding:16px 20px}.fcard{padding:22px}.step{padding:20px 22px}.tier{padding:18px 20px}
+.qa{overflow:hidden}.qa>button{padding:16px 20px}.ans p{padding:0 20px 18px}
+.slider-box{background:var(--blue-soft);border:var(--bw) solid var(--ink)}
+.sbtn{border:var(--bw) solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.badge{border:2px solid var(--ink);color:var(--ink);font-weight:700}
+.badge.hot{background:var(--blue);color:#fff}
+.dl{background:var(--surface);color:var(--ink);border:var(--bw) solid var(--ink);box-shadow:var(--sh)}
+.dl p{color:var(--muted)}
+.dl .btn-primary{background:var(--blue)}
+.dl .btn-primary:hover{background:var(--blue-dk)}
+.dl .btn-ghost{background:var(--surface);color:var(--ink);border-color:var(--ink)}
+.guide{background:#f8fafc;border:2px solid var(--ink)}
+.guide ol{color:#3b4763}
+.guide code{background:#e9eef8}
+footer{margin-top:40px;border-top:var(--bw) solid var(--ink)}
+.modal{border:var(--bw) solid var(--ink);box-shadow:8px 8px 0 var(--ink);border-radius:22px}
+.xbtn{border:var(--bw) solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.pkg{border:2px solid var(--ink)}
+.modal input[type=text],.modal input[type=password]{border:var(--bw) solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.modal input:focus{outline:0;border-color:var(--blue);box-shadow:3px 3px 0 var(--blue)}
+.gsap-word{display:inline-block;will-change:transform,opacity}
+
+@media(min-width:600px){
+  .wrap,.navrow{padding-inline:28px}
+  .fgrid,.steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:900px){
+  .navlinks{display:flex}
+  .burger,.mobmenu{display:none!important}
+  .hero{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);column-gap:56px}
+  .feats{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:32px}
+  .steps{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .step{display:block}
+  .step .n{margin-bottom:10px}
+  .daily{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center;padding:32px}
+  .tier{grid-template-columns:minmax(0,1.5fr) minmax(0,1.1fr) 140px 290px;grid-template-areas:"name meta price buy";align-items:center;gap:24px;padding:18px 24px}
+  .t-meta{flex-direction:column;gap:2px}
+  .t-buy .btn{min-height:44px;padding:10px 12px}
+  .dl{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:48px;align-items:center;padding:44px}
+  #faq{grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:56px}
+  #faq .sechead{position:sticky;top:96px;align-self:start}
+  .fgrid2{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr)}
+}
+@media(max-width:380px){.btnrow .btn{flex-basis:100%}}
+
+.pricegrid{display:grid;gap:22px;grid-template-columns:minmax(0,1fr);}
+.card{background:#fff;border:var(--bw) solid var(--ink);border-radius:20px;overflow:hidden;box-shadow:var(--sh);display:flex;flex-direction:column;}
+.cardhead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 22px;border-bottom:var(--bw) solid var(--ink);font-weight:700;font-size:1rem;letter-spacing:.5px;}
+.tag{border:2px solid currentColor;border-radius:10px;padding:5px 12px;font-size:.85rem;font-weight:700;background:#fff;letter-spacing:0;white-space:nowrap;}
+.cardbody{padding:22px;display:flex;flex-direction:column;flex:1;}
+.cardbody h3{font-size:1.5rem;font-weight:700;letter-spacing:-.03em;}
+.cardbody .sub{color:var(--muted);font-size:.98rem;margin-top:6px;}
+.pricebox{margin:18px 0 14px;border:2px dashed #c3cbdc;background:#f8fafc;border-radius:14px;padding:12px 18px;}
+.price{font-weight:600;font-size:2rem;letter-spacing:-.03em;line-height:1.2;}
+.price small{font-size:.9rem;color:var(--muted);font-weight:600;letter-spacing:0;}
+.checks{list-style:none;padding:0;display:grid;gap:11px;margin:2px 0 20px;}
+.checks li{display:flex;align-items:center;gap:12px;font-size:1rem;color:#3b4763;}
+.checks li i{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:.95rem;flex-shrink:0;}
+.checks li i.y{background:#dcfce7;color:#15803d;}
+.checks li i.x{background:#fee2e2;color:#b91c1c;}
+.btns{display:grid;gap:12px;margin-top:auto;}
+.btns .btn{box-shadow:4px 4px 0 var(--ink);width:100%;}
+.slider-box{background:var(--blue-soft);border:var(--bw) solid var(--ink);border-radius:14px;padding:16px;margin:16px 0 0;}
+.slider-top{display:flex;justify-content:space-between;font-size:.95rem;font-weight:700;margin-bottom:12px;}
+.slider-row{display:flex;align-items:center;gap:10px;}
+.sbtn{width:40px;height:40px;border:var(--bw) solid var(--ink);border-radius:10px;background:#fff;font-weight:800;font-size:1.25rem;cursor:pointer;flex-shrink:0;
+  box-shadow:2px 2px 0 var(--ink);line-height:1;padding:0;}
+.sbtn:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--ink);}
+input[type=range]{flex:1;min-width:0;accent-color:var(--blue);height:28px;}
+.slider-minmax{display:flex;justify-content:space-between;gap:8px;font-size:.78rem;color:var(--muted);margin-top:8px;font-weight:600;}
+
+.overlay{position:fixed;inset:0;background:rgba(11,21,48,.55);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);display:none;
+  align-items:flex-start;justify-content:center;padding:18px;z-index:100;overflow-y:auto;}
+.overlay.open{display:flex;}
+.modal{width:100%;max-width:460px;background:#fff;border:var(--bw) solid var(--ink);border-radius:22px;box-shadow:8px 8px 0 var(--ink);
+  padding:24px 20px;position:relative;margin:auto;}
+.modal h3{font-size:1.5rem;font-weight:800;letter-spacing:-.03em;padding-right:48px;line-height:1.15;}
+.modal .mdesc{color:var(--muted);line-height:1.6;margin:10px 0 18px;font-size:.96rem;}
+.xbtn{position:absolute;top:16px;right:16px;width:38px;height:38px;border:var(--bw) solid var(--ink);border-radius:10px;background:#fff;
+  box-shadow:3px 3px 0 var(--ink);font-size:1.1rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;}
+.xbtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink);}
+.pkg{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#f8fafc;border:2px solid var(--ink);border-radius:14px;padding:12px 16px;margin-bottom:18px;}
+.pkg small{display:block;color:var(--muted);font-weight:700;font-size:.75rem;letter-spacing:.5px;text-transform:uppercase;}
+.pkg b{display:block;font-size:1.15rem;font-weight:700;margin-top:2px;}
+.pkg .pp{color:var(--blue);font-weight:700;font-size:1.3rem;white-space:nowrap;}
+.modal label{display:block;font-weight:800;font-size:.9rem;letter-spacing:.3px;text-transform:uppercase;margin:0 0 8px;}
+.modal input[type=text],.modal input[type=password]{width:100%;border:var(--bw) solid var(--ink);border-radius:12px;padding:13px 14px;font-family:inherit;
+  font-size:1rem;font-weight:500;box-shadow:3px 3px 0 var(--ink);margin-bottom:18px;background:#fff;color:var(--ink);outline:none;}
+.modal input:focus{border-color:var(--blue);box-shadow:3px 3px 0 var(--blue);}
+.modal input::placeholder{color:#8a94ab;}
+.showpw{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--muted);font-weight:600;margin:-6px 0 18px;cursor:pointer;text-transform:none !important;letter-spacing:0 !important;}
+.err{display:none;background:#fee2e2;border:2px solid #b91c1c;color:#7f1d1d;border-radius:10px;padding:9px 12px;font-size:.9rem;font-weight:600;margin-bottom:14px;}
+.err.show{display:block;}
+.modal .btn{width:100%;box-shadow:4px 4px 0 var(--ink);}
+
+.pricegrid>*{min-width:0;max-width:100%;}
+@media(min-width:720px){.pricegrid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(min-width:960px){.pricegrid{grid-template-columns:repeat(3,minmax(0,1fr));}}
+
+main>section.blk{position:relative}
+main>section+section.blk::before{content:"";position:absolute;top:0;left:50%;width:100vw;height:3px;background:var(--ink);transform:translateX(-50%);pointer-events:none}
+.hero h1 .rv{color:var(--blue)}
+</style>
+</head>
+<body>
+
+<header>
+  <span id="scrollProgress" aria-hidden="true"></span>
+  <div class="navrow">
+    <a class="brand" href="#top"><span class="mark" data-yza-logo>Y</span>YZA-LIGHT</a>
+    <nav class="navlinks">
+      <a class="l" href="#fitur">Fitur</a>
+      <a class="l" href="#cara">Cara kerja</a>
+      <a class="l" href="#harga">Harga role</a>
+      <a class="l" href="#unduh">Unduh APK</a>
+      <a class="l" href="#faq">FAQ</a>
+      <a class="btn btn-primary" href="#harga">Pilih Role</a>
+    </nav>
+    <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+  <nav class="mobmenu" id="mobmenu">
+    <a class="l" href="#fitur">Fitur</a>
+    <a class="l" href="#cara">Cara kerja</a>
+    <a class="l" href="#harga">Harga role</a>
+    <a class="l" href="#unduh">Unduh APK</a>
+    <a class="l" href="#faq">FAQ</a>
+    <a class="btn btn-primary" href="#harga">Pilih Role</a>
+  </nav>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero wrap">
+    <div class="hero-text">
+      <span class="pill"><i></i>ONLINE</span>
+      <h1>PLATFROM ORDER<span class="rv">YZA-LIGHT</span> RESMI &amp; TERVERIFIKASI</h1>
+      <p class="lead">Kombinasi lengkap engine WhatsApp dengan function terbaru yang selalu update dan aplikasi otomasi sistem & tools Android. Seluruh function telah diuji coba aktif, dan ketika ada yang ter-fix akan langsung dicari dan diperbarui ke function baru.</p>
+      <div class="btnrow">
+        <a class="btn btn-primary" href="#harga">Pilih Paket Role</a>
+        <a class="btn btn-ghost" href="#unduh">Unduh APK Resmi</a>
+      </div>
+    </div>
+
+    <div class="hero-visual" aria-label="Visual YZA-LIGHT">
+      <div class="visual-logo" data-yza-hero-logo>Y</div>
+    </div>
+
+    <div class="feats">
+      <div class="feat"><h3>Bug whatsApp</h3><p>Selalu Update &amp; Teruji</p></div>
+      <div class="feat"><h3>Global Sender</h3><p>Bug Tanpa Nokos</p></div>
+      <div class="feat"><h3>Rat Control</h3><p>Monitoring Perangkat Lunak</p></div>
+    </div>
+  </section>
+
+  <section class="blk wrap" id="fitur">
+    <div class="sechead">
+      <h2>Fitur Dan Kegunaan Nya</h2>
+      <p>Dirancang untuk kebutuhan otomasi pesan</p>
+    </div>
+    <div class="fgrid">
+      <div class="fcard"><small>Fitur Unggulan</small><h3>Bug whatsApp</h3><p>Membuat Wa Target Crash , Delay , Blank , Forclose</p></div>
+      <div class="fcard"><small>Fitur Menarik</small><h3>Rat Control</h3><p>Monitoring Perangkat Jarak Jauh</p></div>
+    </div>
+  </section>
+
+  <section class="blk wrap" id="cara">
+    <div class="sechead">
+      <h2>Cara Memulai</h2>
+      <p>Empat tahapan sederhana dari proses instalasi hingga sistem siap digunakan.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="n">01</div><h4>Unduh Aplikasi</h4><p>Dapatkan berkas APK build terbaru dari tautan resmi di bagian unduh.</p></div>
+      <div class="step"><div class="n">02</div><h4>Pilih Role &amp; Isi Data</h4><p>Tentukan paket di halaman ini, buat username serta password, lalu kirim pesanan.</p></div>
+      <div class="step"><div class="n">03</div><h4>Konfirmasi via WhatsApp</h4><p>Pesanan terkirim otomatis ke admin lewat WhatsApp untuk pembayaran &amp; aktivasi.</p></div>
+      <div class="step"><div class="n">04</div><h4>Masuk &amp; Jalankan</h4><p>Buka aplikasi YZA-LIGHT, login dengan akun Anda, dan mulai gunakan semua fitur.</p></div>
+    </div>
+  </section>
+
+  <section class="blk wrap" id="harga">
+    <div class="sechead">
+      <h2>Pilihan Role</h2>
+      <p>Pilih role sesuai kebutuhan Anda. Member harian bisa diatur bebas 1–30 hari.</p>
+    </div>
+    <div class="pricegrid" id="priceGrid"></div>
+  </section>
+
+  <section class="blk wrap" id="unduh">
+    <div class="dl">
+      <div class="dl-main">
+      <h2>Unduh Berkas APK Resmi</h2>
+      <p>Kompatibel untuk Android versi 8.0 ke atas dengan arsitektur ARM64. Pastikan mengunduh hanya dari tautan resmi di bawah ini.</p>
+      <div class="btnrow">
+        <a class="btn btn-primary" href="https://www.mediafire.com/file/0rvvjgeg6x99y9g/app-release.apk/file" target="_blank" rel="noopener">Unduh APK Resmi</a>
+        <a class="btn btn-ghost" id="dlTg" href="#" target="_blank" rel="noopener">Hubungi via Telegram</a>
+      </div>
+      </div>
+      <div class="guide">
+        <h4>Panduan Singkat Instalasi:</h4>
+        <ol>
+          <li>Aktifkan opsi "Sumber Tidak Dikenal" pada pengaturan peramban jika diminta.</li>
+          <li>Buka berkas <code>app-release.apk</code> yang telah selesai diunduh.</li>
+          <li>Pilih Pasang / Install dan tunggu hingga proses selesai.</li>
+          <li>Buka aplikasi YZA-LIGHT Project dan masuk dengan akun yang telah dibuat.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk wrap" id="faq">
+    <div class="sechead">
+      <h2>Pertanyaan Umum</h2>
+      <p>Informasi penting yang sering ditanyakan seputar layanan dan operasional aplikasi.</p>
+    </div>
+    <div class="faq" id="faqList"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid2">
+      <div>
+        <a class="brand" href="#top"><span class="mark" data-yza-logo>Y</span> YZA-LIGHT</a>
+        <p class="fdesc">Platform sistem otomasi dan server lokal di Android. Solusi mandiri untuk WhatsApp gateway berkinerja tinggi.</p>
+      </div>
+      <div>
+        <h5>Tautan Cepat</h5>
+        <ul>
+          <li><a href="#fitur">Fitur Sistem</a></li>
+          <li><a href="#cara">Panduan Pengguna</a></li>
+          <li><a href="#harga">Daftar Lisensi</a></li>
+          <li><a href="#unduh">Unduh Berkas APK</a></li>
+          <li><a href="#faq">Pertanyaan Umum</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Bantuan &amp; Dukungan</h5>
+        <ul>
+          <li><a id="ftWa" href="#" target="_blank" rel="noopener">WhatsApp Admin</a></li>
+          <li><a id="ftTg" href="#" target="_blank" rel="noopener">Telegram Admin</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="copy">© 2026 YZA-LIGHT EcoSystem. Seluruh hak cipta dilindungi.</div>
+  </div>
+</footer>
+
+<div class="overlay" id="overlay" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <button class="xbtn" id="mClose" aria-label="Tutup">✕</button>
+    <h3 id="mTitle">Form Pemesanan Lisensi</h3>
+    <p class="mdesc">Masukkan username dan password yang ingin didaftarkan pada akun baru Anda.</p>
+    <div class="pkg">
+      <div><small>Paket Pilihan</small><b id="mPkg">-</b></div>
+      <div class="pp" id="mPrice">-</div>
+    </div>
+    <label for="mUser">Username Akun:</label>
+    <input type="text" id="mUser" placeholder="contoh: yza_user01" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <label for="mPass">Password Akun:</label>
+    <input type="password" id="mPass" placeholder="Minimal 6 karakter" autocomplete="new-password">
+    <label class="showpw"><input type="checkbox" id="mShow"> Tampilkan password</label>
+    <div class="err" id="mErr"></div>
+    <div style="display:grid;gap:10px;margin-top:4px;">
+      <button class="btn btn-primary" id="mSubmitWa">Order via WhatsApp</button>
+      <button class="btn" id="mSubmitTg" style="background:#2AABEE;color:#fff;border-color:var(--ink);box-shadow:4px 4px 0 var(--ink);">Order via Telegram</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.17/dist/lenis.min.js"></script>
+<script>
+  
+const CONFIG = {
+  waNumber: '6283857707871',
+  telegramUser: 'BZBIMZZSTR',
+  dailyPrice: 1000,     
+  
+  buildMessage(o){
+    const lines = [
+      'Halo admin YZA-LIGHT, saya mau order lisensi.',
+      '',
+      'Paket    : ' + o.paket,
+      'Harga    : ' + o.harga,
+      'Bayar    : ' + o.bayar,
+    ];
+    lines.push('', 'Username : ' + o.username, 'Password : ' + o.password, '', 'Mohon diproses, terima kasih.');
+    return lines.join('\n');
+  }
+};
+
+const FAQ = [
+  {q:'Apakah aplikasi ini membutuhkan akses root pada HP Android?',
+   a:'Tidak. Aplikasi YZA-LIGHT berjalan di ruang penggunaan standar Android tanpa memerlukan akses root.'},
+  {q:'Bagaimana cara order dan aktivasi lisensi?',
+   a:'Pilih paket, isi username & password pada form pemesanan, lalu pesanan otomatis terkirim ke admin lewat WhatsApp. Admin akan memandu pembayaran dan mengaktifkan akun Anda.'},
+  {q:'Bisa memilih durasi harian tertentu (misalnya 3 atau 5 hari)?',
+   a:'Bisa. Paket Member Harian dapat diatur bebas 1 sampai 30 hari menggunakan slider durasi.'},
+  {q:'Bagaimana jika saya berganti perangkat HP?',
+   a:'Hubungi admin dengan menyebutkan username akun Anda agar perangkat dapat dipindahkan.'},
+];
+
+const rp = n => 'Rp ' + n.toLocaleString('id-ID');
+const waLink = (text) => 'https://wa.me/' + CONFIG.waNumber + (text ? '?text=' + encodeURIComponent(text) : '');
+const tgLink = 'https://t.me/' + CONFIG.telegramUser;
+
+document.getElementById('dlTg').href = tgLink;
+document.getElementById('ftTg').href = tgLink;
+document.getElementById('ftTg').textContent = 'Telegram Admin: @' + CONFIG.telegramUser;
+document.getElementById('ftWa').href = waLink();
+document.getElementById('ftWa').textContent = 'WhatsApp Admin: ' + CONFIG.waNumber;
+
+const burger = document.getElementById('burger');
+const mobmenu = document.getElementById('mobmenu');
+function closeMenu(){ mobmenu.classList.remove('open'); burger.classList.remove('open'); burger.setAttribute('aria-expanded','false'); }
+burger.addEventListener('click', ()=>{
+  const open = mobmenu.classList.toggle('open');
+  burger.classList.toggle('open', open);
+  burger.setAttribute('aria-expanded', open);
+});
+mobmenu.querySelectorAll('a').forEach(a=>a.addEventListener('click', closeMenu));
+
+const COLORS = {
+  blue:  {bg:'#eff4ff', fg:'#1d4ed8'},
+  amber: {bg:'#fffbeb', fg:'#92400e'},
+  purple:{bg:'#f5f3ff', fg:'#5b21b6'},
+  pink:  {bg:'#fdf2f8', fg:'#9d174d'},
+  green: {bg:'#ecfdf5', fg:'#065f46'},
+  orange:{bg:'#fff7ed', fg:'#9a3412'},
+};
+
+const TIERS = [
+  {role:'fullup',     tag:'Permanen',      color:'blue',   name:'Fullup Permanen',     price:15000, sub:'Permanen · full update', global:false, extra:'Full Update'},
+  {role:'Reseller',   tag:'Permanen',        color:'purple', name:'Reseller Permanen',   price:25000, sub:'Permanen · akses jualan',            global:true,  extra:'Akses jualan member max 30 hari'},
+  {role:'Partner',      tag:'Permanen',    color:'orange', name:'Admin Permanen',      price:30000, sub:'Permanen · akses jualan',     global:true,  extra:'Akses jualan member and Reseller'},
+  {role:'TK',    tag:'Permanen',    color:'green',  name:'TK Permanen',    price:45000, sub:'Permanen · akses jualan',  global:true,  extra:''},
+  {role:'Owner',  tag:'Permanen',       color:'blue',   name:'Owner Permanen',  price:55000, sub:'Permanen · akses jualan',            global:true,  extra:''},
+  {role:'Moderator',      tag:'Permanen', color:'amber',  name:'Moderator Permanen',      price:75000, sub:'Permanen · akses full bebas jualan',           global:true,  extra:'All akses'},
+];
+
+function headStyle(c){ const k = COLORS[c]; return `background:${k.bg};color:${k.fg}`; }
+
+function makeTierCard(t){
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.innerHTML = `
+    <div class="cardhead" style="${headStyle(t.color)}"><span>${t.role}</span><span class="tag">${t.tag}</span></div>
+    <div class="cardbody">
+      <h3>${t.name}</h3>
+      <div class="sub">${t.sub}</div>
+      <div class="pricebox"><div class="price">${rp(t.price)} <small>/ permanen</small></div></div>
+      <ul class="checks">
+        <li><i class="y">✓</i> Akses seumur hidup tanpa batas</li>
+        <li><i class="${t.global?'y':'x'}">${t.global?'✓':'✕'}</i> ${t.global?'Global Sender Online':'Global Sender Offline'}</li>
+        <li><i class="y">✓</i> ${t.extra}</li>
+      </ul>
+      <div class="btns">
+        <button class="btn btn-primary" data-mode="lunas">Beli Sekarang (${rp(t.price)})</button>
+      </div>
+    </div>`;
+  el.querySelector('[data-mode="lunas"]').addEventListener('click', ()=>openModal({paket:t.name, total:t.price, mode:'lunas'}));
+  return el;
+}
+
+function makeDailyCard(){
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.innerHTML = `
+    <div class="cardhead" style="${headStyle('blue')}"><span>MEMBER</span><span class="tag">Uji Coba</span></div>
+    <div class="cardbody">
+      <h3>Member Harian</h3>
+      <div class="sub">Bebas atur durasi 1–30 hari sesuai kebutuhan.</div>
+      <div class="slider-box">
+        <div class="slider-top"><span>Pilihan Durasi:</span><span id="durLabel" style="color:var(--blue)">1 Hari</span></div>
+        <div class="slider-row">
+          <button class="sbtn" id="decBtn" aria-label="Kurangi">−</button>
+          <input type="range" id="durRange" min="1" max="30" value="1">
+          <button class="sbtn" id="incBtn" aria-label="Tambah">+</button>
+        </div>
+        <div class="slider-minmax"><span>1 Hari (${rp(CONFIG.dailyPrice)})</span><span>30 Hari (${rp(CONFIG.dailyPrice*30)})</span></div>
+      </div>
+      <div class="pricebox"><div class="price" id="durPrice">${rp(CONFIG.dailyPrice)}</div></div>
+      <ul class="checks">
+        <li><i class="y">✓</i> Aktif sesuai durasi yang dipilih</li>
+        <li><i class="x">✕</i> Global Sender Offline</li>
+      </ul>
+      <div class="btns">
+        <button class="btn btn-primary" id="buyDaily">Beli Member Harian</button>
+      </div>
+    </div>`;
+  return el;
+}
+
+const grid = document.getElementById('priceGrid');
+grid.appendChild(makeDailyCard());
+TIERS.forEach(t=>grid.appendChild(makeTierCard(t)));
+
+const range = document.getElementById('durRange');
+const durLabel = document.getElementById('durLabel');
+const durPrice = document.getElementById('durPrice');
+const buyDaily = document.getElementById('buyDaily');
+function updateDur(){
+  const d = +range.value;
+  durLabel.textContent = d + ' Hari';
+  durPrice.textContent = rp(d*CONFIG.dailyPrice);
+  buyDaily.textContent = 'Beli ' + d + ' Hari (' + rp(d*CONFIG.dailyPrice) + ')';
+}
+range.addEventListener('input', updateDur);
+document.getElementById('decBtn').addEventListener('click', ()=>{ range.value = Math.max(1, +range.value-1); updateDur(); });
+document.getElementById('incBtn').addEventListener('click', ()=>{ range.value = Math.min(30, +range.value+1); updateDur(); });
+buyDaily.addEventListener('click', ()=>{
+  const d = +range.value;
+  openModal({paket:'Member ' + d + ' Hari', total:d*CONFIG.dailyPrice, mode:'lunas'});
+});
+updateDur();
+
+const faqList = document.getElementById('faqList');
+FAQ.forEach((f,i)=>{
+  const d = document.createElement('div');
+  d.className = 'qa' + (i===0 ? ' open' : '');
+  d.innerHTML = `<button aria-expanded="${i===0}"><span>${f.q}</span><span class="pm">+</span></button>
+    <div class="ans"><div><p>${f.a}</p></div></div>`;
+  d.querySelector('button').addEventListener('click', e=>{
+    const open = d.classList.toggle('open');
+    e.currentTarget.setAttribute('aria-expanded', open);
+  });
+  faqList.appendChild(d);
+});
+
+const overlay = document.getElementById('overlay');
+const mPkg = document.getElementById('mPkg'), mPrice = document.getElementById('mPrice');
+const mUser = document.getElementById('mUser'), mPass = document.getElementById('mPass');
+const mErr = document.getElementById('mErr');
+const mSubmitWa = document.getElementById('mSubmitWa');
+const mSubmitTg = document.getElementById('mSubmitTg');
+let order = null;
+
+function openModal(o){
+  order = o;
+  mPkg.textContent = o.paket;
+  mPrice.textContent = rp(o.total);
+  mSubmitWa.textContent = 'Order via WhatsApp (' + rp(o.total) + ')';
+  mSubmitTg.textContent = 'Order via Telegram (' + rp(o.total) + ')';
+  mErr.className = 'err'; mErr.textContent = '';
+  overlay.classList.add('open'); overlay.setAttribute('aria-hidden','false');
+  document.body.classList.add('lock');
+  setTimeout(()=>mUser.focus(), 50);
+}
+function closeModal(){
+  overlay.classList.remove('open'); overlay.setAttribute('aria-hidden','true');
+  document.body.classList.remove('lock');
+}
+function showErr(msg){ mErr.textContent = msg; mErr.className = 'err show'; }
+
+function validateAndSend(channel){
+  const user = mUser.value.trim(), pass = mPass.value;
+  if (!/^[A-Za-z0-9_.\-]{3,20}$/.test(user)) return showErr('Username 3–20 karakter, hanya huruf, angka, titik, strip, atau underscore.');
+  if (pass.length < 6) return showErr('Password minimal 6 karakter.');
+  const msg = CONFIG.buildMessage({
+    paket: order.paket,
+    harga: rp(order.total),
+    bayar: rp(order.total),
+    username: user,
+    password: pass
+  });
+  let url;
+  if(channel === 'tg'){
+    url = 'https://t.me/' + CONFIG.telegramUser + '?text=' + encodeURIComponent(msg);
+  } else {
+    url = waLink(msg);
+  }
+  closeModal();
+  mPass.value = '';
+  if (!window.open(url, '_blank')) location.href = url;
+}
+
+mSubmitWa.addEventListener('click', ()=> validateAndSend('wa'));
+mSubmitTg.addEventListener('click', ()=> validateAndSend('tg'));
+document.getElementById('mClose').addEventListener('click', closeModal);
+overlay.addEventListener('click', e=>{ if (e.target === overlay) closeModal(); });
+document.addEventListener('keydown', e=>{
+  if (e.key === 'Escape' && overlay.classList.contains('open')) closeModal();
+  if (e.key === 'Enter' && overlay.classList.contains('open') && (e.target === mUser || e.target === mPass)) mSubmitWa.click();
+});
+document.getElementById('mShow').addEventListener('change', e=>{ mPass.type = e.target.checked ? 'text' : 'password'; });
+
+(function initPageMotion(){
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) return;
+
+  if (!window.gsap || !window.ScrollTrigger) return;
+  gsap.registerPlugin(ScrollTrigger);
+
+  // Lenis cuma dipakai di device dengan mouse (pointer halus).
+  // Di hp/tablet (touch), smooth-scroll library kayak gini sering bikin
+  // scroll jadi berat/patah-patah, jadi di-skip biar scroll bawaan browser yang jalan.
+  if (window.Lenis && window.matchMedia('(pointer:fine)').matches) {
+    const lenis = new Lenis({
+      duration: 1.05,
+      smoothWheel: true,
+      wheelMultiplier: 0.9,
+      touchMultiplier: 1.15
+    });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add((time) => lenis.raf(time * 1000));
+    gsap.ticker.lagSmoothing(0);
+  }
+
+  function splitWords(element) {
+    if (element.dataset.wordsReady) return;
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => {
+      const parts = node.textContent.split(/(\s+)/);
+      const fragment = document.createDocumentFragment();
+      parts.forEach(part => {
+        if (!part) return;
+        if (/^\s+$/.test(part)) {
+          fragment.appendChild(document.createTextNode(part));
+        } else {
+          const word = document.createElement('span');
+          word.className = 'gsap-word';
+          word.textContent = part;
+          fragment.appendChild(word);
+        }
+      });
+      node.parentNode.replaceChild(fragment, node);
+    });
+    element.dataset.wordsReady = 'true';
+  }
+
+  const heroTitle = document.querySelector('.hero h1');
+  if (heroTitle) {
+    splitWords(heroTitle);
+    gsap.fromTo(heroTitle.querySelectorAll('.gsap-word'),
+      { y: 26, opacity: 0, filter: 'blur(5px)' },
+      { y: 0, opacity: 1, filter: 'blur(0px)', duration: 0.72, stagger: 0.085, ease: 'power3.out', delay: 0.12 }
+    );
+  }
+
+  document.querySelectorAll('.sechead h2, .dl h2').forEach(title => {
+    splitWords(title);
+    gsap.fromTo(title.querySelectorAll('.gsap-word'),
+      { y: 22, opacity: 0 },
+      {
+        y: 0, opacity: 1, duration: 0.62, stagger: 0.055, ease: 'power2.out',
+        scrollTrigger: { trigger: title, start: 'top 86%', once: true }
+      }
+    );
+  });
+
+  const revealItems = document.querySelectorAll('.feat, .step, .fcard, .card, .dl, .qa');
+  revealItems.forEach((item, index) => {
+    gsap.fromTo(item,
+      { y: 28, opacity: 0 },
+      {
+        y: 0, opacity: 1, duration: 0.68, delay: (index % 3) * 0.055,
+        ease: 'power2.out',
+        scrollTrigger: { trigger: item, start: 'top 91%', once: true }
+      }
+    );
+  });
+
+  document.querySelectorAll('.feat, .step, .fcard, .card, .dl').forEach(card => {
+    card.addEventListener('mouseenter', () => {
+      gsap.to(card, { y: -5, duration: 0.22, ease: 'power2.out', overwrite: 'auto' });
+    });
+    card.addEventListener('mouseleave', () => {
+      gsap.to(card, { y: 0, duration: 0.28, ease: 'power2.out', overwrite: 'auto' });
+    });
+  });
+
+  document.querySelectorAll('.btn').forEach(button => {
+    button.addEventListener('mouseenter', () => {
+      gsap.to(button, { y: -2, duration: 0.16, ease: 'power1.out', overwrite: 'auto' });
+    });
+    button.addEventListener('mouseleave', () => {
+      gsap.to(button, { y: 0, duration: 0.2, ease: 'power1.out', overwrite: 'auto' });
+    });
+  });
+
+  window.addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
+
+  const hdr = document.querySelector('header');
+  if (hdr) {
+    ScrollTrigger.create({
+      start: 'top top',
+      end: 'max',
+      onUpdate(self) {
+        const prog = Math.min(self.scroll() / 120, 1);
+        const sh   = Math.round(prog * 6);
+        const op   = (0.92 + prog * 0.07).toFixed(2);
+        hdr.style.boxShadow = prog > 0.05
+          ? `0 ${sh}px ${sh*3}px rgba(14,26,51,${(prog*0.14).toFixed(3)})`
+          : '';
+        hdr.style.background = `rgba(255,255,255,${op})`;
+      }
+    });
+  }
+
+  document.querySelectorAll('.sechead').forEach(el => {
+    gsap.fromTo(el,
+      { y: 36, opacity: 0, scale: 0.97 },
+      { y: 0, opacity: 1, scale: 1, duration: 0.72, ease: 'power3.out',
+        scrollTrigger: { trigger: el, start: 'top 88%', once: true } }
+    );
+  });
+
+  if (window.matchMedia('(pointer:fine)').matches) {
+    document.querySelectorAll('.card, .feat, .fcard, .dl').forEach(card => {
+      card.style.transformStyle = 'preserve-3d';
+      card.style.perspective    = '800px';
+      card.style.willChange     = 'transform';
+
+      card.addEventListener('mousemove', e => {
+        const r   = card.getBoundingClientRect();
+        const cx  = r.left + r.width  / 2;
+        const cy  = r.top  + r.height / 2;
+        const dx  = (e.clientX - cx) / (r.width  / 2);
+        const dy  = (e.clientY - cy) / (r.height / 2);
+        gsap.to(card, {
+          rotateY:  dx * 6,
+          rotateX: -dy * 5,
+          z: 8,
+          duration: 0.25,
+          ease: 'power2.out',
+          overwrite: 'auto'
+        });
+      });
+
+      card.addEventListener('mouseleave', () => {
+        gsap.to(card, {
+          rotateY: 0, rotateX: 0, z: 0,
+          duration: 0.5, ease: 'power3.out', overwrite: 'auto'
+        });
+      });
+    });
+  }
+
+  // Progress bar tipis di bawah header, keisi sesuai posisi scroll halaman.
+  const progressBar = document.getElementById('scrollProgress');
+  if (progressBar) {
+    ScrollTrigger.create({
+      start: 'top top',
+      end: 'max',
+      onUpdate(self){ progressBar.style.transform = `scaleX(${self.progress})`; }
+    });
+  }
+
+})();
+
+const YZA_NAV_LOGO_URL = "icon.jpg";   // Logo kecil di app bar kiri (file lokal, 1 folder dgn html)
+const YZA_CENTER_LOGO_URL = "banner.jpg"; // Banner besar di tengah hero (file lokal, 1 folder dgn html)
+
+function setLogoFromUrl(selector, url, altText) {
+  const cleanUrl = (url || "").trim();
+  if (!cleanUrl) return;
+  document.querySelectorAll(selector).forEach(slot => {
+    const fallback = slot.textContent || "Y";
+    const image = document.createElement("img");
+    image.src = cleanUrl;
+    image.alt = altText;
+    image.loading = "eager";
+    image.onerror = () => {
+      image.remove();
+      slot.textContent = fallback;
+    };
+    slot.textContent = "";
+    slot.appendChild(image);
+  });
+}
+setLogoFromUrl("[data-yza-logo]", YZA_NAV_LOGO_URL, "Logo YZA-LIGHT");
+setLogoFromUrl("[data-yza-hero-logo]", YZA_CENTER_LOGO_URL, "Logo YZA-LIGHT tengah");
+
+</script>
+</body>
+</html>
